@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор стоимости каркасного дома</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --bg-soft: #151a21;
+    --panel: #1a2029;
+    --panel-2: #222a35;
+    --border: #2c3542;
+    --text: #e6ebf2;
+    --text-muted: #8b96a6;
+    --accent: #4f8cff;
+    --accent-hover: #6ba0ff;
+    --accent-soft: rgba(79, 140, 255, 0.12);
+    --danger: #ff5f6d;
+    --danger-hover: #ff7c88;
+    --success: #3ecf8e;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 60px;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #4f8cff, #3ecf8e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--accent);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    font-size: 13px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b96a6' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  select:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  select option {
+    background: var(--panel-2);
+    color: var(--text);
+  }
+
+  .price-hint {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(79, 140, 255, 0.3);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .price-hint b { color: var(--accent); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.15s ease, box-shadow 0.25s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(79, 140, 255, 0.35);
+  }
+
+  .btn-secondary {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover {
+    background: #2b3542;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  }
+
+  .btn-success {
+    background: var(--success);
+  }
+
+  .btn-success:hover {
+    background: #57dca0;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(62, 207, 142, 0.3);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+  }
+
+  .btn-danger:hover {
+    background: var(--danger-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(255, 95, 109, 0.3);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr {
+    transition: background 0.2s ease;
+  }
+
+  tbody tr:hover {
+    background: rgba(79, 140, 255, 0.06);
+  }
+
+  td.num, th.num { text-align: right; }
+
+  .unit-tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+
+  .row-del {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .row-del:hover {
+    background: rgba(255, 95, 109, 0.12);
+    color: var(--danger-hover);
+    transform: scale(1.15);
+  }
+
+  .empty-row td {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 28px 12px;
+  }
+
+  .total-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+  }
+
+  .total-box {
+    background: linear-gradient(135deg, rgba(79, 140, 255, 0.15), rgba(62, 207, 142, 0.12));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 28px;
+    text-align: right;
+  }
+
+  .total-box .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .total-box .value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--success);
+    white-space: nowrap;
+  }
+
+  .count-badge {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 20px 10px 40px; }
+    .card { padding: 16px; }
+    header h1 { font-size: 22px; }
+    .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Калькулятор стоимости каркасного дома</h1>
+    <p>Выберите материалы и работы из прайс-листа, чтобы составить смету</p>
+  </header>
+
+  <section class="card">
+    <h2>Выбор позиции</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="catSelect">Категория</label>
+        <select id="catSelect"></select>
+      </div>
+      <div class="field">
+        <label for="subcatSelect">Раздел</label>
+        <select id="subcatSelect"></select>
+      </div>
+      <div class="field">
+        <label for="itemSelect">Материал / работа</label>
+        <select id="itemSelect"></select>
+      </div>
+      <div class="field">
+        <label for="qtyInput">Количество</label>
+        <input type="number" id="qtyInput" min="0" step="any" value="1">
+      </div>
+    </div>
+    <div class="price-hint" id="priceHint">Выберите позицию</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="addBtn">Добавить позицию</button>
+      <button class="btn btn-secondary" id="resetBtn">Новый расчет</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Смета</h2>
+    <div class="table-wrap">
+      <table id="estimateTable">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Позиция</th>
+            <th>Цена</th>
+            <th>Кол-во</th>
+            <th>Сумма</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="estimateBody">
+          <tr class="empty-row"><td colspan="6">Смета пуста. Добавьте позиции из прайс-листа.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="total-bar">
+      <div class="total-box">
+        <div class="label">Итоговая стоимость</div>
+        <div class="value" id="totalValue">0 &#8381;</div>
+        <div class="count-badge" id="totalCount"></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-success" id="exportBtn">Сохранить смету (CSV)</button>
+    </div>
+  </section>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const items = (typeof data !== 'undefined') ? data : [];
+
+  const catSelect = document.getElementById('catSelect');
+  const subcatSelect = document.getElementById('subcatSelect');
+  const itemSelect = document.getElementById('itemSelect');
+  const qtyInput = document.getElementById('qtyInput');
+  const priceHint = document.getElementById('priceHint');
+  const addBtn = document.getElementById('addBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const estimateBody = document.getElementById('estimateBody');
+  const totalValue = document.getElementById('totalValue');
+  const totalCount = document.getElementById('totalCount');
+
+  const fmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+
+  function fillSelect(select, values, emptyLabel) {
+    select.innerHTML = '';
+    if (emptyLabel) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = emptyLabel;
+      select.appendChild(opt);
+    }
+    values.forEach(function (v) {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+  }
+
+  function getCategories() {
+    const set = new Set();
+    items.forEach(function (i) { set.add(i.category); });
+    return Array.from(set);
+  }
+
+  function getSubcategories(category) {
+    const set = new Set();
+    items.forEach(function (i) {
+      if (!category || i.category === category) set.add(i.subcategory);
+    });
+    return Array.from(set);
+  }
+
+  function getItems(category, subcategory) {
+    return items.filter(function (i) {
+      return (!category || i.category === category) && (!subcategory || i.subcategory === subcategory);
+    });
+  }
+
+  function populateCategories() {
+    fillSelect(catSelect, getCategories(), 'Все категории');
+    catSelect.value = '';
+    populateSubcategories();
+  }
+
+  function populateSubcategories() {
+    const cat = catSelect.value;
+    fillSelect(subcatSelect, getSubcategories(cat), 'Все разделы');
+    subcatSelect.value = '';
+    populateItems();
+  }
+
+  function populateItems() {
+    const cat = catSelect.value;
+    const sub = subcatSelect.value;
+    const list = getItems(cat, sub);
+    fillSelect(itemSelect, list.map(function (i) { return i.name; }), '— выберите позицию —');
+    if (list.length) itemSelect.selectedIndex = 1;
+    updateHint();
+  }
+
+  function getSelectedItem() {
+    const name = itemSelect.value;
+    return items.find(function (i) { return i.name === name; }) || null;
+  }
+
+  function updateHint() {
+    const item = getSelectedItem();
+    if (!item) {
+      priceHint.innerHTML = 'Выберите позицию из списка';
+      return;
+    }
+    let extra = '';
+    if (item.status) extra += ' · Статус: <b>' + item.status + '</b>';
+    if (item.comment && item.comment !== '*') extra += ' · <span style="color:var(--text-muted)">' + item.comment + '</span>';
+    priceHint.innerHTML =
+      '<b>' + item.name + '</b> — ' + fmt.format(item.price) + ' руб./' + item.unit + extra;
+  }
+
+  function addItem() {
+    const item = getSelectedItem();
+    if (!item) {
+      alert('Выберите позицию из списка');
+      return;
+    }
+    const qty = parseFloat(qtyInput.value);
+    if (!isFinite(qty) || qty <= 0) {
+      alert('Введите количество больше нуля');
+      return;
+    }
+    const row = document.createElement('tr');
+    const num = estimateBody.querySelectorAll('tr:not(.empty-row)').length + 1;
+
+    const tdNum = document.createElement('td');
+    tdNum.textContent = num;
+
+    const tdName = document.createElement('td');
+    tdName.textContent = item.name;
+    const unitTag = document.createElement('span');
+    unitTag.className = 'unit-tag';
+    unitTag.textContent = item.unit;
+    tdName.appendChild(unitTag);
+
+    const tdPrice = document.createElement('td');
+    tdPrice.className = 'num';
+    tdPrice.textContent = fmt.format(item.price);
+
+    const tdQty = document.createElement('td');
+    tdQty.className = 'num';
+    tdQty.textContent = fmt.format(qty);
+
+    const tdSum = document.createElement('td');
+    tdSum.className = 'num';
+    tdSum.dataset.sum = item.price * qty;
+    tdSum.textContent = fmt.format(item.price * qty);
+
+    const tdDel = document.createElement('td');
+    const delBtn = document.createElement('button');
+    delBtn.className = 'row-del';
+    delBtn.title = 'Удалить позицию';
+    delBtn.textContent = '×';
+    delBtn.addEventListener('click', function () {
+      row.remove();
+      recalc();
+    });
+    tdDel.appendChild(delBtn);
+
+    row.append(tdNum, tdName, tdPrice, tdQty, tdSum, tdDel);
+    estimateBody.appendChild(row);
+    removeEmptyPlaceholder();
+    recalc();
+  }
+
+  function removeEmptyPlaceholder() {
+    const empty = estimateBody.querySelector('.empty-row');
+    if (empty) empty.remove();
+  }
+
+  function showEmptyPlaceholder() {
+    if (!estimateBody.querySelector('.empty-row')) {
+      const row = document.createElement('tr');
+      row.className = 'empty-row';
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.textContent = 'Смета пуста. Добавьте позиции из прайс-листа.';
+      row.appendChild(td);
+      estimateBody.appendChild(row);
+    }
+  }
+
+  function recalc() {
+    let sum = 0;
+    let count = 0;
+    estimateBody.querySelectorAll('tr:not(.empty-row)').forEach(function (row, idx) {
+      row.cells[0].textContent = idx + 1;
+      sum += parseFloat(row.cells[4].dataset.sum) || 0;
+      count++;
+    });
+    totalValue.textContent = fmt.format(sum) + ' ₽';
+    totalCount.textContent = count
+      ? count + ' поз. · сумма ' + fmt.format(sum) + ' руб.'
+      : 'позиций нет';
+    if (!count) showEmptyPlaceholder();
+  }
+
+  function resetAll() {
+    estimateBody.innerHTML = '';
+    showEmptyPlaceholder();
+    qtyInput.value = 1;
+    populateCategories();
+    recalc();
+  }
+
+  function exportCsv() {
+    const rows = estimateBody.querySelectorAll('tr:not(.empty-row)');
+    if (!rows.length) {
+      alert('Смета пуста — нечего сохранять');
+      return;
+    }
+    const lines = [['№', 'Позиция', 'Единица', 'Цена, руб.', 'Количество', 'Сумма, руб.']];
+    let total = 0;
+    rows.forEach(function (row, idx) {
+      const cells = row.cells;
+      const sum = parseFloat(cells[4].dataset.sum) || 0;
+      total += sum;
+      lines.push([String(idx + 1), cells[1].textContent.trim(), '', cells[2].textContent, cells[3].textContent, String(sum)]);
+    });
+    lines.push(['', 'ИТОГО', '', '', '', String(total)]);
+
+    const csv = lines.map(function (r) {
+      return r.map(function (v) {
+        const s = String(v);
+        return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(';');
+    }).join('\r\n');
+
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    a.href = url;
+    a.download = 'smeta-karkasnyj-dom-' + stamp + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  catSelect.addEventListener('change', populateSubcategories);
+  subcatSelect.addEventListener('change', populateItems);
+  itemSelect.addEventListener('change', updateHint);
+  addBtn.addEventListener('click', addItem);
+  resetBtn.addEventListener('click', resetAll);
+  exportBtn.addEventListener('click', exportCsv);
+
+  resetAll();
+})();
+</script>
+</body>
+</html>
